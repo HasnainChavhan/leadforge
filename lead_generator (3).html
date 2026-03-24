@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeadForge AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --border: #1e1e2e;
+    --accent: #00ff9d;
+    --accent2: #7c3aed;
+    --text: #e8e8f0;
+    --muted: #555570;
+    --card-bg: #0e0e18;
+    --glow: 0 0 30px rgba(0, 255, 157, 0.15);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Mono', monospace; min-height: 100vh; overflow-x: hidden; }
+  body::before { content: ''; position: fixed; inset: 0; background-image: linear-gradient(rgba(0,255,157,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,255,157,0.03) 1px, transparent 1px); background-size: 40px 40px; pointer-events: none; z-index: 0; }
+  .container { max-width: 960px; margin: 0 auto; padding: 48px 24px; position: relative; z-index: 1; }
+  header { text-align: center; margin-bottom: 48px; }
+  .badge { display: inline-block; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); border: 1px solid rgba(0,255,157,0.3); padding: 6px 16px; border-radius: 2px; margin-bottom: 20px; background: rgba(0,255,157,0.05); }
+  h1 { font-family: 'Syne', sans-serif; font-size: clamp(36px, 6vw, 64px); font-weight: 800; line-height: 1; letter-spacing: -0.03em; margin-bottom: 12px; }
+  h1 span { color: var(--accent); }
+  .subtitle { color: var(--muted); font-size: 13px; letter-spacing: 0.05em; }
+
+  /* Mode Toggle */
+  .mode-toggle { display: flex; gap: 0; margin-bottom: 24px; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+  .mode-btn { flex: 1; padding: 12px; background: transparent; border: none; color: var(--muted); font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: all 0.2s; border-right: 1px solid var(--border); }
+  .mode-btn:last-child { border-right: none; }
+  .mode-btn.active { background: var(--surface); color: var(--accent); }
+  .mode-btn:hover:not(.active) { color: var(--text); background: rgba(255,255,255,0.03); }
+
+  .search-section { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 28px 32px; margin-bottom: 20px; position: relative; overflow: hidden; }
+  .search-section::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: 0.5; }
+  .search-label { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; display: block; }
+  .search-row { display: flex; gap: 12px; align-items: stretch; }
+  input[type="text"], input[type="password"] { flex: 1; background: var(--bg); border: 1px solid var(--border); color: var(--text); font-family: 'DM Mono', monospace; font-size: 15px; padding: 14px 18px; border-radius: 3px; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+  input[type="text"]:focus, input[type="password"]:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(0,255,157,0.1); }
+  input::placeholder { color: var(--muted); }
+
+  .btn { border: none; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; padding: 0 24px; border-radius: 3px; cursor: pointer; transition: all 0.2s; white-space: nowrap; display: flex; align-items: center; gap: 8px; height: 50px; }
+  .btn-green { background: var(--accent); color: #000; }
+  .btn-green:hover { background: #00e88a; transform: translateY(-1px); box-shadow: var(--glow); }
+  .btn-blue { background: #1a73e8; color: #fff; }
+  .btn-blue:hover { background: #1557b0; transform: translateY(-1px); }
+  .btn-demo { background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff; }
+  .btn-demo:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn:active { transform: translateY(0) !important; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none !important; }
+
+  .options-row { display: flex; gap: 24px; margin-top: 16px; flex-wrap: wrap; }
+  .option-pill { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); cursor: pointer; transition: color 0.2s; }
+  .option-pill input { accent-color: var(--accent); width: 14px; height: 14px; }
+  .option-pill:hover { color: var(--text); }
+  .hint-text { font-size: 11px; color: var(--muted); margin-top: 10px; line-height: 1.6; }
+  .hint-text a { color: #4fc3f7; text-decoration: none; }
+
+  .demo-banner { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.25); border-radius: 3px; padding: 12px 18px; margin-bottom: 20px; font-size: 12px; color: #fbbf24; display: none; }
+  .demo-banner.show { display: block; }
+
+  #status-bar { display: none; align-items: center; gap: 12px; padding: 14px 20px; background: rgba(0,255,157,0.05); border: 1px solid rgba(0,255,157,0.2); border-radius: 3px; margin-bottom: 24px; font-size: 13px; color: var(--accent); }
+  #status-bar.active { display: flex; }
+  .spinner { width: 16px; height: 16px; border: 2px solid rgba(0,255,157,0.3); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; flex-shrink: 0; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .results-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .results-count { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 600; }
+  .results-count span { color: var(--accent); }
+  .export-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; padding: 6px 14px; border-radius: 2px; cursor: pointer; transition: all 0.2s; }
+  .export-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  #leads-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .lead-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 4px; padding: 24px; position: relative; transition: border-color 0.2s, transform 0.2s; animation: fadeUp 0.4s ease both; overflow: hidden; }
+  .lead-card::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--accent2), var(--accent)); opacity: 0; transition: opacity 0.2s; }
+  .lead-card:hover { border-color: rgba(0,255,157,0.3); transform: translateY(-2px); }
+  .lead-card:hover::after { opacity: 1; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  .lead-card:nth-child(1){animation-delay:.05s}.lead-card:nth-child(2){animation-delay:.1s}.lead-card:nth-child(3){animation-delay:.15s}.lead-card:nth-child(4){animation-delay:.2s}.lead-card:nth-child(5){animation-delay:.25s}.lead-card:nth-child(6){animation-delay:.3s}
+  .lead-index { font-size: 10px; letter-spacing: 0.15em; color: var(--muted); margin-bottom: 12px; text-transform: uppercase; }
+  .lead-company { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 16px; line-height: 1.3; }
+  .lead-fields { display: flex; flex-direction: column; gap: 8px; }
+  .lead-field { display: flex; gap: 10px; align-items: flex-start; font-size: 12px; }
+  .field-icon { width: 20px; height: 20px; background: rgba(0,255,157,0.08); border-radius: 2px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 10px; color: var(--accent); margin-top: 1px; }
+  .field-value { color: var(--text); opacity: 0.8; line-height: 1.5; word-break: break-all; }
+  .field-value.na { color: var(--muted); font-style: italic; }
+  .lead-tag { display: inline-block; margin-top: 14px; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 8px; background: rgba(124,58,237,0.15); border: 1px solid rgba(124,58,237,0.3); color: #a78bfa; border-radius: 2px; }
+
+  .error-box { padding: 16px 20px; background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.3); border-radius: 3px; color: #fca5a5; font-size: 13px; margin-bottom: 24px; line-height: 1.6; }
+  .empty-state { text-align: center; padding: 80px 24px; color: var(--muted); }
+  .empty-state .big-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.4; }
+  .empty-state p { font-size: 13px; line-height: 1.7; }
+  .disclaimer { margin-top: 48px; padding: 16px 20px; border: 1px solid var(--border); border-radius: 3px; background: rgba(255,255,255,0.02); font-size: 11px; color: var(--muted); line-height: 1.7; }
+  .disclaimer strong { color: rgba(255,255,255,0.3); }
+  #api-section { display: none; }
+  #api-section.show { display: block; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="badge">&#9889; AI Lead Generation Engine</div>
+    <h1>Lead<span>Forge</span></h1>
+    <p class="subtitle">// B2B lead generation &mdash; demo or live AI mode</p>
+  </header>
+
+  <!-- Mode Switcher -->
+  <div class="mode-toggle">
+    <button class="mode-btn active" id="btn-demo-mode" onclick="setMode('demo')">&#127916; Demo Mode &mdash; No API Key Needed</button>
+    <button class="mode-btn" id="btn-live-mode" onclick="setMode('live')">&#9889; Live AI Mode &mdash; Gemini API</button>
+  </div>
+
+  <!-- Demo Banner -->
+  <div class="demo-banner show" id="demo-banner">
+    &#9733; Demo Mode: Generates realistic mock leads instantly &mdash; no API key or internet required. Switch to Live AI Mode for real AI-generated results.
+  </div>
+
+  <!-- API Key Section (Live mode only) -->
+  <div id="api-section">
+    <div class="search-section">
+      <label class="search-label">Gemini API Key <span id="key-status" style="margin-left:10px;font-size:10px;"></span></label>
+      <div class="search-row">
+        <input type="password" id="api-key-input" placeholder="AIzaSy..." style="font-size:13px;" />
+        <button class="btn btn-blue" onclick="saveKey()">&#10003; Save</button>
+      </div>
+      <p class="hint-text">Free key at <a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com/app/apikey</a> &mdash; 15 req/min, 1500/day, no credit card.</p>
+    </div>
+  </div>
+
+  <!-- Keyword Search -->
+  <div class="search-section">
+    <label class="search-label" for="keyword-input">Product / Industry Keyword</label>
+    <div class="search-row">
+      <input type="text" id="keyword-input" placeholder="e.g. TDS Meter, Water Purifier, Solar Panel..." />
+      <button class="btn btn-green" id="gen-btn" onclick="generateLeads()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        Generate
+      </button>
+    </div>
+    <div class="options-row">
+      <label class="option-pill"><input type="checkbox" id="opt-india" checked> India Focus</label>
+      <label class="option-pill"><input type="checkbox" id="opt-b2b" checked> B2B Only</label>
+      <label class="option-pill"><input type="checkbox" id="opt-mfg"> Include Manufacturers</label>
+    </div>
+  </div>
+
+  <div id="status-bar"><div class="spinner"></div><span id="status-text">Generating leads...</span></div>
+  <div id="error-area"></div>
+  <div id="results-header-area"></div>
+  <div id="leads-grid"></div>
+
+  <div id="empty-state" class="empty-state">
+    <div class="big-icon">&#127919;</div>
+    <p>Enter a product keyword and hit <strong>Generate</strong><br>to instantly find B2B business leads.</p>
+  </div>
+
+  <div class="disclaimer">
+    <strong>Demo Mode:</strong> Leads are procedurally generated mock data for showcase purposes. <strong>Live Mode:</strong> Uses Gemini AI for dynamic results. In production, integrate with IndiaMART, Justdial, or LinkedIn Sales Navigator for real verified contacts.
+  </div>
+</div>
+
+<script>
+var currentMode = 'demo';
+var API_KEY = '';
+
+// ── Large mock database keyed by product category ──
+var MOCK_DB = {
+  tds: [
+    {company:'AquaPure Solutions Pvt Ltd', phone:'+91-98201-45632', email:'sales@aquapuresolutions.in', location:'Mumbai, Maharashtra', type:'Distributor'},
+    {company:'Hydro Tech Instruments', phone:'+91-80567-23190', email:'info@hydrotech.co.in', location:'Bengaluru, Karnataka', type:'Retailer'},
+    {company:'Clean Water Enterprises', phone:'+91-11-4567-8901', email:'procurement@cleanwater.in', location:'New Delhi, Delhi', type:'Dealer'},
+    {company:'Jal Shakti Trading Co.', phone:'+91-79-2234-5678', email:'buy@jalshakti.com', location:'Ahmedabad, Gujarat', type:'Wholesaler'},
+    {company:'PureFlow Distributors', phone:'+91-44-2876-5432', email:'orders@pureflow.in', location:'Chennai, Tamil Nadu', type:'Distributor'},
+    {company:'Neer Technologies', phone:'+91-40-6789-0123', email:'sales@neertech.co.in', location:'Hyderabad, Telangana', type:'Importer'}
+  ],
+  solar: [
+    {company:'SunPower India Pvt Ltd', phone:'+91-22-6789-1234', email:'b2b@sunpowerindia.com', location:'Mumbai, Maharashtra', type:'Distributor'},
+    {company:'Green Volt Energy Systems', phone:'+91-80-4567-8910', email:'sales@greenvolt.in', location:'Bengaluru, Karnataka', type:'Manufacturer'},
+    {company:'Surya Urja Traders', phone:'+91-141-2345-678', email:'info@suryaurja.co.in', location:'Jaipur, Rajasthan', type:'Dealer'},
+    {company:'Aaditya Solar Solutions', phone:'+91-20-7654-3210', email:'procurement@aaditya.in', location:'Pune, Maharashtra', type:'Wholesaler'},
+    {company:'Renewable Kraft Pvt Ltd', phone:'+91-33-5678-9012', email:'orders@renewablekraft.com', location:'Kolkata, West Bengal', type:'Importer'},
+    {company:'Helios Power Distributors', phone:'+91-79-3456-7890', email:'sales@heliosindia.in', location:'Ahmedabad, Gujarat', type:'Distributor'}
+  ],
+  water: [
+    {company:'AquaGuard Distributors', phone:'+91-98765-43210', email:'sales@aquaguard.co.in', location:'Delhi, Delhi', type:'Distributor'},
+    {company:'Pure Sip Technologies', phone:'+91-80-2345-6789', email:'info@puresip.in', location:'Bengaluru, Karnataka', type:'Retailer'},
+    {company:'HydroLife Solutions', phone:'+91-22-3456-7890', email:'contact@hydrolife.co.in', location:'Mumbai, Maharashtra', type:'Dealer'},
+    {company:'Swach Jal Enterprises', phone:'+91-40-4567-8901', email:'orders@swachjal.in', location:'Hyderabad, Telangana', type:'Wholesaler'},
+    {company:'ClearStream Pvt Ltd', phone:'+91-44-5678-9012', email:'buy@clearstream.in', location:'Chennai, Tamil Nadu', type:'Manufacturer'},
+    {company:'FreshWave Impex', phone:'+91-79-6789-0123', email:'sales@freshwave.co.in', location:'Surat, Gujarat', type:'Importer'}
+  ],
+  pump: [
+    {company:'FlowMaster Pumps Ltd', phone:'+91-22-7890-1234', email:'sales@flowmaster.in', location:'Mumbai, Maharashtra', type:'Manufacturer'},
+    {company:'HydroForce Trading', phone:'+91-79-8901-2345', email:'info@hydroforce.co.in', location:'Vadodara, Gujarat', type:'Distributor'},
+    {company:'PumpKing Industries', phone:'+91-80-9012-3456', email:'orders@pumpking.in', location:'Bengaluru, Karnataka', type:'Dealer'},
+    {company:'Aqua Dynamics Pvt Ltd', phone:'+91-20-0123-4567', email:'b2b@aquadynamics.in', location:'Pune, Maharashtra', type:'Wholesaler'},
+    {company:'Kirloskar Zone Dealer', phone:'+91-11-1234-5678', email:'sales@kzdealer.co.in', location:'New Delhi, Delhi', type:'Retailer'},
+    {company:'Southern Pump Traders', phone:'+91-44-2345-6789', email:'procurement@sptrades.in', location:'Coimbatore, Tamil Nadu', type:'Importer'}
+  ],
+  default: [
+    {company:'Bharat Trade Links Pvt Ltd', phone:'+91-11-2345-6789', email:'sales@bharattradelinks.in', location:'New Delhi, Delhi', type:'Distributor'},
+    {company:'Apex Industrial Supplies', phone:'+91-22-3456-7890', email:'info@apexindustrial.co.in', location:'Mumbai, Maharashtra', type:'Wholesaler'},
+    {company:'Pioneer B2B Solutions', phone:'+91-80-4567-8901', email:'orders@pioneerb2b.in', location:'Bengaluru, Karnataka', type:'Dealer'},
+    {company:'Horizon Traders & Co.', phone:'+91-40-5678-9012', email:'buy@horizontraders.in', location:'Hyderabad, Telangana', type:'Retailer'},
+    {company:'Credence Impex India', phone:'+91-44-6789-0123', email:'sales@credenceimpex.co.in', location:'Chennai, Tamil Nadu', type:'Importer'},
+    {company:'National Procurement Hub', phone:'+91-79-7890-1234', email:'b2b@nationalprocure.in', location:'Ahmedabad, Gujarat', type:'Distributor'}
+  ]
+};
+
+// Keyword -> pool mapping
+function getPool(keyword) {
+  var kw = keyword.toLowerCase();
+  if (kw.includes('tds') || kw.includes('meter') || kw.includes('ppm')) return MOCK_DB.tds;
+  if (kw.includes('solar') || kw.includes('panel') || kw.includes('photovoltaic')) return MOCK_DB.solar;
+  if (kw.includes('water') || kw.includes('purif') || kw.includes('filter') || kw.includes('ro ')) return MOCK_DB.water;
+  if (kw.includes('pump')) return MOCK_DB.pump;
+  return null;
+}
+
+// Generate varied leads by remixing pool with the keyword injected
+function buildDemoLeads(keyword) {
+  var pool = getPool(keyword);
+  var base = pool ? pool : MOCK_DB.default;
+
+  // Shuffle slightly
+  var shuffled = base.slice().sort(function(){ return Math.random() - 0.5; });
+
+  // Re-label emails with keyword slug
+  var slug = keyword.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0, 10);
+  var cities = ['Mumbai, Maharashtra','Delhi, Delhi','Bengaluru, Karnataka','Hyderabad, Telangana','Ahmedabad, Gujarat','Pune, Maharashtra','Chennai, Tamil Nadu','Kolkata, West Bengal','Jaipur, Rajasthan','Surat, Gujarat','Lucknow, Uttar Pradesh','Indore, Madhya Pradesh'];
+  var types = ['Distributor','Retailer','Dealer','Wholesaler','Importer','Manufacturer'];
+
+  return shuffled.slice(0, 6).map(function(lead, i) {
+    return {
+      company: lead.company,
+      phone: lead.phone,
+      email: lead.email.replace(/sales|info|orders|buy|b2b|procurement|contact/, ['sales','procurement','info','orders','buy','b2b'][i % 6]),
+      location: cities[(i * 2 + Math.floor(Math.random()*3)) % cities.length],
+      type: types[i % types.length]
+    };
+  });
+}
+
+function setMode(mode) {
+  currentMode = mode;
+  document.getElementById('btn-demo-mode').classList.toggle('active', mode === 'demo');
+  document.getElementById('btn-live-mode').classList.toggle('active', mode === 'live');
+  document.getElementById('demo-banner').classList.toggle('show', mode === 'demo');
+  document.getElementById('api-section').classList.toggle('show', mode === 'live');
+  // Clear results
+  document.getElementById('error-area').innerHTML = '';
+  document.getElementById('results-header-area').innerHTML = '';
+  document.getElementById('leads-grid').innerHTML = '';
+  document.getElementById('empty-state').style.display = 'block';
+}
+
+function saveKey() {
+  var val = document.getElementById('api-key-input').value.trim();
+  if (!val || !val.startsWith('AIza')) {
+    document.getElementById('key-status').innerHTML = '<span style="color:#fca5a5;">&#10007; Should start with AIza...</span>';
+    return;
+  }
+  API_KEY = val;
+  document.getElementById('key-status').innerHTML = '<span style="color:var(--accent);">&#10003; Saved</span>';
+  document.getElementById('api-key-input').value = '********************************';
+}
+
+var statusMessages = ['Scanning industry databases...','Identifying buyers & distributors...','Extracting contact information...','Verifying lead quality...','Compiling results...'];
+
+async function generateLeads() {
+  var keyword = document.getElementById('keyword-input').value.trim();
+  if (!keyword) { document.getElementById('keyword-input').focus(); return; }
+
+  if (currentMode === 'live' && !API_KEY) {
+    document.getElementById('error-area').innerHTML = '<div class="error-box">&#128274; Please save your Gemini API key above, or switch to Demo Mode.</div>';
+    return;
+  }
+
+  var btn = document.getElementById('gen-btn');
+  btn.disabled = true;
+  document.getElementById('error-area').innerHTML = '';
+  document.getElementById('results-header-area').innerHTML = '';
+  document.getElementById('leads-grid').innerHTML = '';
+  document.getElementById('empty-state').style.display = 'none';
+
+  var statusBar = document.getElementById('status-bar');
+  var statusText = document.getElementById('status-text');
+  statusBar.classList.add('active');
+
+  if (currentMode === 'demo') {
+    // Fake loading for effect
+    var msgs = ['Scanning mock database...','Building lead profiles...','Assigning contact details...','Almost done...'];
+    var mi = 0;
+    statusText.textContent = msgs[0];
+    var iv = setInterval(function(){ statusText.textContent = msgs[Math.min(++mi, msgs.length-1)]; }, 400);
+    await new Promise(function(r){ setTimeout(r, 1800); });
+    clearInterval(iv);
+    statusBar.classList.remove('active');
+    btn.disabled = false;
+    renderLeads(buildDemoLeads(keyword), keyword, true);
+    return;
+  }
+
+  // Live Gemini mode
+  var mi2 = 0;
+  statusText.textContent = statusMessages[0];
+  var iv2 = setInterval(function(){ mi2=(mi2+1)%statusMessages.length; statusText.textContent=statusMessages[mi2]; }, 1200);
+
+  var inclMfg = document.getElementById('opt-mfg').checked;
+  var filters = ['India-based companies','B2B buyers/distributors/dealers'];
+  if (inclMfg) filters.push('manufacturers and OEMs');
+
+  var prompt = 'Generate 6 realistic B2B business leads for Indian companies that would buy or distribute "' + keyword + '". Focus on: ' + filters.join(', ') + '.\nReturn ONLY a valid JSON array with exactly 6 objects, each with: company, phone (+91-XXXXX-XXXXX format), email, location (City, State), type (Distributor/Retailer/Dealer/Manufacturer/Wholesaler/Importer). No markdown, no explanation, raw JSON array only.';
+
+  try {
+    var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + API_KEY, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({contents:[{parts:[{text:prompt}]}], generationConfig:{temperature:0.7,maxOutputTokens:1200}})
+    });
+    var data = await res.json();
+    clearInterval(iv2);
+    statusBar.classList.remove('active');
+    if (!res.ok) throw new Error((data.error && data.error.message) ? data.error.message : 'API error ' + res.status);
+    var raw = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] ? data.candidates[0].content.parts[0].text : '';
+    if (!raw) throw new Error('Empty response from Gemini.');
+    var leads = JSON.parse(raw.replace(/```json/g,'').replace(/```/g,'').trim());
+    renderLeads(leads, keyword, false);
+  } catch(err) {
+    clearInterval(iv2);
+    statusBar.classList.remove('active');
+    document.getElementById('error-area').innerHTML = '<div class="error-box">&#9888; ' + escHtml(err.message) + '<br><br>Tip: Switch to <strong>Demo Mode</strong> to use the app without an API key.</div>';
+    document.getElementById('empty-state').style.display = 'block';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function renderLeads(leads, keyword, isDemo) {
+  var headerArea = document.getElementById('results-header-area');
+  var grid = document.getElementById('leads-grid');
+
+  headerArea.innerHTML =
+    '<div class="results-header">' +
+    '<div class="results-count"><span>' + leads.length + '</span> leads found for "' + escHtml(keyword) + '"' + (isDemo ? ' <span style="font-size:10px;color:var(--muted);font-weight:400;">[demo]</span>' : '') + '</div>' +
+    '<button class="export-btn" id="export-btn">&#8595; Export CSV</button>' +
+    '</div>';
+
+  document.getElementById('export-btn').addEventListener('click', function(){ exportCSV(leads, keyword); });
+
+  grid.innerHTML = leads.map(function(lead, i) {
+    return '<div class="lead-card">' +
+      '<div class="lead-index">Lead #' + String(i+1).padStart(2,'0') + '</div>' +
+      '<div class="lead-company">' + escHtml(lead.company) + '</div>' +
+      '<div class="lead-fields">' +
+        '<div class="lead-field"><div class="field-icon">&#128222;</div><div class="field-value">' + escHtml(lead.phone||'N/A') + '</div></div>' +
+        '<div class="lead-field"><div class="field-icon">&#9993;</div><div class="field-value">' + escHtml(lead.email||'N/A') + '</div></div>' +
+        '<div class="lead-field"><div class="field-icon">&#128205;</div><div class="field-value">' + escHtml(lead.location||'N/A') + '</div></div>' +
+      '</div>' +
+      (lead.type ? '<div class="lead-tag">' + escHtml(lead.type) + '</div>' : '') +
+    '</div>';
+  }).join('');
+}
+
+function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function exportCSV(leads, keyword) {
+  var rows = leads.map(function(l){ return ['company','phone','email','location','type'].map(function(k){ return '"'+String(l[k]||'').replace(/"/g,'""')+'"'; }).join(','); });
+  var csv = 'Company,Phone,Email,Location,Type\n' + rows.join('\n');
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download = 'leads_' + keyword.replace(/\s+/g,'-') + '.csv';
+  a.click();
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  document.getElementById('keyword-input').addEventListener('keydown', function(e){ if(e.key==='Enter') generateLeads(); });
+  document.getElementById('api-key-input') && document.getElementById('api-key-input').addEventListener('keydown', function(e){ if(e.key==='Enter') saveKey(); });
+});
+</script>
+</body>
+</html>
