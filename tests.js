@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict');
+const {validateDataset,search,csvCell,exportCsv,SAMPLE}=require('./app.js');
+const data=validateDataset(SAMPLE);
+assert.equal(search(data,"","Education").length,2);
+assert.equal(search(data,"pune","All").length,1);
+assert.equal(search(data,"Not present","All").length,0);
+assert.throws(()=>validateDataset([{company:1}]));
+assert.throws(()=>validateDataset({}));
+assert.equal(csvCell('=1+1'),'"\'=1+1"');
+assert.equal(csvCell('  @SUM(2)'),'"\'  @SUM(2)"');
+assert.equal(csvCell('a"b'),'"a""b"');
+assert.match(exportCsv(data),/company,sector,location,need/);
+console.log("9 assertions passed");
