@@ -1,0 +1,48 @@
+# LeadForge — Local-first lead research
+
+A lightweight organization research workspace. Search and filter a dataset that you supply, then export matching rows as CSV.
+
+The included records are **fictional** and contain no phone numbers, email addresses, or claims about real business prospects. The original `lead_generator (3).html` is retained as a historical Gemini prototype: it generates unverified suggestions and must not be treated as contact discovery. Do not enter an API key into an unreviewed browser application.
+
+## Try it
+
+[Portfolio concept demo](https://hasnainchavhan.github.io/lab.html#lead). For the complete local-first workspace, use the instructions below.
+
+```bash
+git clone https://github.com/HasnainChavhan/leadforge-ai.git
+cd leadforge-ai
+python -m http.server 8000
+```
+
+Open http://localhost:8000. No dependency installation or API key required.
+
+## Architecture
+
+```mermaid
+flowchart LR
+ A[Fictional sample or provided JSON] --> B[Validate records]
+ B --> C[Local keyword and sector filter]
+ C --> D[Results]
+ C --> E[Escaped CSV export]
+```
+
+Accepted dataset: a JSON array of up to 1,000 objects, each with nonempty string fields `company`, `sector`, `location`, and `need`. The demo processes data only in memory. Do not load confidential or unauthorized information.
+
+## Testing
+
+```bash
+node tests.js
+node --check app.js
+```
+
+Tests cover search, schema validation, CSV escaping and formula-injection protection.
+
+## Deployment
+
+The `index.html`, `style.css`, and `app.js` files form a static application. Deploy from the repository root via a static host such as GitHub Pages. No backend or credentials should be configured. A separate hosted workspace URL will be added only after verification.
+
+## Limitations
+
+This is an organization research and filtering tool, not an AI-powered verified lead database. It does not send messages, search the web, collect personal contact details, or validate supplied claims. CSV output neutralizes common spreadsheet formula prefixes; continue treating unknown spreadsheets with care.
+
+Maintainer: [Hasnain Chavhan](https://github.com/HasnainChavhan).
