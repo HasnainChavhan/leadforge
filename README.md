@@ -1,4 +1,8 @@
-# LeadForge — Local-first lead research
+# LeadForge — Local-First Organization Research
+
+**Portfolio scope:** Verified live browser-based data import, filtering and export; included records are fictional.
+
+[Project directory](https://hasnainchavhan.github.io/#projects) · [Deployment and verification map](https://github.com/HasnainChavhan/HasnainChavhan.github.io/blob/main/docs/DEPLOYMENT_STATUS.md)
 
 A lightweight organization research workspace. Search and filter a dataset that you supply, then export matching rows as CSV.
 
