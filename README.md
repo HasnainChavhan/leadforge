@@ -6,7 +6,7 @@ The included records are **fictional** and contain no phone numbers, email addre
 
 ## Try it
 
-[Portfolio concept demo](https://hasnainchavhan.github.io/lab.html#lead). For the complete local-first workspace, use the instructions below.
+**[Live complete workspace](https://hasnainchavhan.github.io/apps/leadforge/)** — deployed using the existing portfolio Pages host. Search and custom dataset import were verified in a browser. Or run locally using the instructions below.
 
 ```bash
 git clone https://github.com/HasnainChavhan/leadforge-ai.git
@@ -39,7 +39,7 @@ Tests cover search, schema validation, CSV escaping and formula-injection protec
 
 ## Deployment
 
-The `index.html`, `style.css`, and `app.js` files form a static application. Deploy from the repository root via a static host such as GitHub Pages. No backend or credentials should be configured. A separate hosted workspace URL will be added only after verification.
+The `index.html`, `style.css`, and `app.js` files form a static application. Deploy from the repository root via a static host such as GitHub Pages. No backend or credentials should be configured. The verified hosted workspace is available at https://hasnainchavhan.github.io/apps/leadforge/.
 
 ## Limitations
 
