@@ -15,8 +15,8 @@ The included records are **fictional** and contain no phone numbers, email addre
 **[Live complete workspace](https://hasnainchavhan.github.io/apps/leadforge/)** — deployed using the existing portfolio Pages host. Search and custom dataset import were verified in a browser. Or run locally using the instructions below.
 
 ```bash
-git clone https://github.com/HasnainChavhan/leadforge-ai.git
-cd leadforge-ai
+git clone https://github.com/HasnainChavhan/leadforge.git
+cd leadforge
 python -m http.server 8000
 ```
 
